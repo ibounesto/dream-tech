@@ -1,0 +1,33 @@
+{% extends "admin/change_form.html" %}
+
+{% block object-tools-items %}
+  {% if can_manage_order %}<li><a href="{% url 'admin:boutique_order_operations' original.pk %}">Suivi et encaissement</a></li>{% endif %}
+  {% for target, label in status_actions %}
+    <li><a href="{% url 'admin:boutique_order_transition' original.pk target %}">{{ label }}</a></li>
+  {% endfor %}
+  {{ block.super }}
+{% endblock %}
+
+{% block submit_buttons_top %}{% endblock %}
+{% block submit_buttons_bottom %}{% endblock %}
+
+{% block after_related_objects %}
+  {{ block.super }}
+  <section class="module">
+    <h2>Historique des statuts</h2>
+    {% if status_events %}
+      <table>
+        <thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Modifié par</th></tr></thead>
+        <tbody>
+          {% for event in status_events %}
+            <tr><td>{{ event.created_at|date:"d/m/Y à H:i" }}</td>
+              <td>{{ event.get_previous_status_display }}</td><td>{{ event.get_status_display }}</td>
+              <td>{{ event.actor.username|default:"—" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Aucun changement de statut enregistré.</p>
+    {% endif %}
+  </section>
+{% endblock %}

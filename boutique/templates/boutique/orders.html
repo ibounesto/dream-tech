@@ -1,0 +1,14 @@
+{% extends "boutique/base.html" %}
+{% load shop %}
+{% block title %}Mes commandes{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'profile' %}">← Mon compte</a>
+<h1>Mes commandes</h1>
+<div class="panel">
+{% for order in orders %}
+  <div class="history"><a href="{% url 'order_detail' order.reference %}">Commande du {{ order.created_at|date:"d/m/Y à H:i" }}</a><span class="stock">{{ order.get_status_display }}</span><strong>{{ order.total|gnf }}</strong></div>
+{% empty %}
+  <p>Tu n’as pas encore passé de commande avec ce compte.</p><a class="button" href="{% url 'catalog' %}">Voir la boutique</a>
+{% endfor %}
+</div>
+{% endblock %}

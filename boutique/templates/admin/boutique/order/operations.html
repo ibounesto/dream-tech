@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load shop %}
+{% block content %}
+<p><a href="{% url 'admin:boutique_order_change' order.pk %}">← Retour à la commande</a></p>
+<p>Commande {{ order.reference }} · {{ order.get_status_display }} · {{ order.total|gnf }}</p>
+<p>Ce formulaire enregistre les montants déjà encaissés ou remboursés en dehors du site.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="submit-row"><input type="submit" value="Enregistrer"></div>
+</form>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "boutique/base.html" %}
+{% block title %}{% if page %}{{ page.get_kind_display }}{% else %}Informations de la boutique{% endif %}{% endblock %}
+{% block content %}
+<section class="panel reading">
+{% if page %}
+  <a class="back" href="{% url 'shop_information' %}">← Informations de la boutique</a>
+  <h1>{{ page.get_kind_display }}</h1>
+  {{ page.body|linebreaks }}
+{% else %}
+  <h1>Informations de la boutique</h1>
+  {% for item in pages %}<p><a href="{% url 'shop_page' item.kind %}">{{ item.get_kind_display }}</a></p>
+  {% empty %}<p>Aucune information commerciale publiée pour le moment.</p>{% endfor %}
+{% endif %}
+</section>
+{% endblock %}

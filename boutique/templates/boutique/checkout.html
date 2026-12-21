@@ -1,0 +1,36 @@
+{% extends "boutique/base.html" %}
+{% load shop %}
+{% block title %}Finaliser la commande{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'cart' %}">← Retour au panier</a>
+<h1>Finaliser la commande</h1>
+<div class="split sidebar">
+  <section class="panel">
+    <h2>Adresse de livraison</h2>
+    {% if not user.is_authenticated %}<p class="muted">Commande en invité ou <a href="{% url 'account_login' %}?next={% url 'checkout' %}">connecte-toi</a> pour retrouver la commande dans ton compte.</p>{% endif %}
+    <form method="get" class="stack">
+      {% if zones_configured %}
+        <p><label>Zone de livraison<select name="zone" required>
+          <option value="">Choisir une zone</option>
+          {% for option in zones %}<option value="{{ option.pk }}" {% if option.pk == zone.pk %}selected{% endif %}>{{ option.name }} · {{ option.fee|gnf }}</option>{% endfor %}
+        </select></label></p>
+      {% endif %}
+      <p><label>Code promotionnel<input name="promo" value="{{ promo_code }}" maxlength="32"></label></p>
+      <button type="submit" class="secondary">Calculer le total</button>
+    </form>
+    {% if promo_code and not promotion %}<p class="alert error">Ce code promotionnel est indisponible.</p>{% endif %}
+    {% if zones_configured and not zones %}<p class="alert error">La livraison est momentanément indisponible.</p>{% endif %}
+    {% if can_confirm %}<form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button type="submit">Confirmer la commande</button></form>{% endif %}
+  </section>
+  <aside class="panel summary">
+    <h2>Récapitulatif</h2>
+    {% for row in rows %}<p class="total"><span>{{ row.product.name }} × {{ row.quantity }}</span><span>{{ row.total|gnf }}</span></p>{% endfor %}
+    <p class="total"><span>Sous-total</span><span>{{ subtotal|gnf }}</span></p>
+    {% if discount %}<p class="total"><span>Remise</span><span>−{{ discount|gnf }}</span></p>{% endif %}
+    {% if can_confirm %}<p class="total"><span>Livraison</span><span>{{ fee|gnf }}</span></p>
+    <p class="total grand"><span>Total à payer</span><strong>{{ total|gnf }}</strong></p>
+    {% else %}<p>Calcule le total avant de confirmer.</p>{% endif %}
+    <p>Paiement à la livraison</p>
+  </aside>
+</div>
+{% endblock %}

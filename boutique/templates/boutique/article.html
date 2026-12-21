@@ -1,0 +1,12 @@
+{% extends "boutique/base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<article class="panel reading">
+  <a class="back" href="{% url 'blog' %}">← Tous les articles</a>
+  <p class="meta">{{ article.published_at|date:"j F Y" }}</p>
+  <h1>{{ article.title }}</h1>
+  <p class="article-intro">{{ article.excerpt }}</p>
+  {% if article.cover %}<img class="article-cover" src="{{ article.cover.url }}" alt="">{% endif %}
+  {{ article.body|linebreaks }}
+</article>
+{% endblock %}

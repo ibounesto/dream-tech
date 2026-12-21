@@ -1,0 +1,32 @@
+{% extends "boutique/base.html" %}
+{% load shop %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'catalog' %}">← Tous les produits</a>
+<div class="split product-detail">
+  <div class="detail-photo">{% include "boutique/photo.html" %}</div>
+  <section class="panel">
+    <p class="meta">{{ product.category }}</p>
+    <h1>{{ product.name }}</h1>
+    {% if variants %}
+    <nav aria-label="Variantes">
+      {% for variant in variants %}
+        {% if variant.pk == product.pk %}<strong>{{ variant.variant_label|default:variant.name }}</strong>
+        {% else %}<a class="button secondary" href="{% url 'product' variant.slug %}">{{ variant.variant_label|default:variant.name }}</a>{% endif %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <p class="price">{{ product.price|gnf }}</p>
+    <p>{{ product.description|linebreaksbr }}</p>
+    {% if product.stock %}
+      <p class="stock">{{ product.stock }} en stock</p>
+      <form method="post" class="inline" action="{% url 'cart_change' product.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        <label>Quantité<input name="quantity" type="number" min="1" max="{{ product.stock }}" value="1" required></label>
+        <button type="submit">Ajouter au panier</button>
+      </form>
+    {% else %}<p class="stock sold">Produit épuisé</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "boutique/base.html" %}
+{% load shop %}
+{% block title %}Suivi de commande{% endblock %}
+{% block content %}
+<h1>Suivi de commande</h1>
+<div class="split sidebar">
+  <section class="panel">
+    <p class="stock">{{ order.get_status_display }}</p>
+    <p class="reference">Référence {{ order.reference }}</p>
+    <p>Passée le {{ order.created_at|date:"d/m/Y à H:i" }}</p>
+    <h2>Historique</h2>
+    <ol>
+      <li>Reçue le {{ order.created_at|date:"d/m/Y à H:i" }}</li>
+      {% for event in status_events %}<li>{{ event.get_status_display }} le {{ event.created_at|date:"d/m/Y à H:i" }}</li>{% endfor %}
+    </ol>
+    <h2>Articles</h2>
+    {% for line in order.lines.all %}<p class="total"><span>{{ line.name }} × {{ line.quantity }}</span><span>{{ line.total|gnf }}</span></p>{% endfor %}
+    {% if order.discount %}<p class="total"><span>Remise</span><span>−{{ order.discount|gnf }}</span></p>{% endif %}
+    <p class="total"><span>Livraison</span><span>{{ order.delivery_fee|gnf }}</span></p>
+    <p class="total grand"><span>Total</span><strong>{{ order.total|gnf }}</strong></p>
+    <p><a href="{% url 'order_pdf' order.reference %}">Télécharger le récapitulatif PDF</a></p>
+    {% if order.status == "delivered" %}
+      <h2>Retour</h2>
+      {% if order.return_request %}
+        <p>{{ order.return_request.get_status_display }}</p>
+        {% if order.return_request.response %}<p>{{ order.return_request.response|linebreaksbr }}</p>{% endif %}
+      {% else %}
+        <form method="post" action="{% url 'request_return' order.reference %}">
+          {% csrf_token %}
+          <p><label>Motif<textarea name="reason" maxlength="1000" rows="3" required></textarea></label></p>
+          <button type="submit">Demander un retour</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </section>
+  <aside class="panel">
+    <h2>Livraison</h2>
+    <p>{{ order.name }}<br>{{ order.address|linebreaksbr }}<br>{{ order.city }}</p>
+    <p>{{ order.phone }}</p>
+    <p>Paiement à la livraison · {% if order.paid_at %}encaissé{% else %}en attente d’encaissement{% endif %}</p>
+    {% if order.refunded_amount %}<p>Remboursement enregistré · {{ order.refunded_amount|gnf }}</p>{% endif %}
+    {% if order.tracking_number %}<p>Numéro de suivi · {{ order.tracking_number }}</p>{% endif %}
+    {% if not order.user %}<p class="muted">Ce suivi invité est accessible dans ce navigateur tant que la session est active.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

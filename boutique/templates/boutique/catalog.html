@@ -1,0 +1,45 @@
+{% extends "boutique/base.html" %}
+{% load static shop %}
+{% block content %}
+{% if show_hero %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Boutique informatique</p>
+    <h1>La tech qui<br>vous accompagne.</h1>
+    <p>Ordinateurs, smartphones et accessoires pour travailler, créer et rester connecté.</p>
+    <a class="button white" href="#catalogue">Voir les produits <span aria-hidden="true">↘</span></a>
+  </div>
+  <img src="{% static 'boutique/hero.webp' %}" alt="" width="950" height="650" fetchpriority="high">
+</section>
+{% endif %}
+<section id="catalogue" class="catalog">
+  {% if show_hero %}<h2>Nos produits</h2>{% else %}<h1>Nos produits</h1>{% endif %}
+  <form method="get" class="filters">
+    <label>Recherche<input name="q" value="{{ search }}" type="search" placeholder="Nom du produit"></label>
+    <label>Catégorie<select name="categorie"><option value="">Toutes les catégories</option>{% for item in categories %}<option value="{{ item.slug }}" {% if category == item.slug %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
+    <label>Trier par<select name="tri"><option value="">Recommandés</option><option value="prix" {% if sort == "prix" %}selected{% endif %}>Prix croissant</option><option value="-prix" {% if sort == "-prix" %}selected{% endif %}>Prix décroissant</option></select></label>
+    <button type="submit">Filtrer</button>
+  </form>
+  <div class="products">
+    {% for product in page %}
+      <article class="card">
+        <a class="card-photo" href="{% url 'product' product.slug %}" aria-label="Voir {{ product.name }}">{% include "boutique/photo.html" %}</a>
+        <div class="card-content">
+          <p class="meta">{{ product.category }}</p>
+          <h3><a href="{% url 'product' product.slug %}">{{ product.name }}</a></h3>
+          <div class="card-bottom"><strong>{{ product.price|gnf }}</strong><span class="stock {% if not product.stock %}sold{% endif %}">{% if product.stock %}En stock{% else %}Épuisé{% endif %}</span></div>
+        </div>
+      </article>
+    {% empty %}
+      <p class="panel">Aucun produit trouvé. <a href="{% url 'catalog' %}">Voir le catalogue</a></p>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Pages du catalogue">
+      {% if page.has_previous %}<a class="button secondary" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">Précédente</a>{% endif %}
+      <span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="button secondary" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">Suivante</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "boutique/base.html" %}
+{% block title %}Mon compte{% endblock %}
+{% block content %}
+<h1>Mon compte</h1>
+<div class="split sidebar">
+  <section class="panel">
+    <h2>Mes informations</h2>
+    <p>Identifiant <strong>{{ user.username }}</strong></p>
+    <form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button type="submit">Enregistrer le profil</button></form>
+  </section>
+  <aside class="panel">
+    <h2>Accès rapides</h2>
+    <p><a href="{% url 'orders' %}">Mes commandes</a></p>
+    {% if user.has_usable_password %}<p><a href="{% url 'account_change_password' %}">Changer mon mot de passe</a></p>
+    {% else %}<p><a href="{% url 'account_set_password' %}">Définir un mot de passe</a></p>{% endif %}
+    {% if email_enabled %}<p><a href="{% url 'account_email' %}">Gérer mon adresse e-mail</a></p>{% endif %}
+    <p><a href="{% url 'socialaccount_connections' %}">Comptes Google et Facebook associés</a></p>
+  </aside>
+</div>
+{% endblock %}

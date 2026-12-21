@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Boutique{% endblock %} · DREAM TECH</title>
+  <link rel="stylesheet" href="{% static 'boutique/shop.css' %}">
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="{% url 'catalog' %}"><img src="{% static "boutique/logo_dreamtech.png" %}" alt="" style="width:150px; hidth:30px" ></a>
+      <nav aria-label="Navigation principale">
+        <a href="{% url 'catalog' %}">Boutique</a>
+        <a href="{% url 'blog' %}">Blog</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}">Mon compte</a>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+          <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="link" type="submit">Déconnexion</button></form>
+        {% else %}
+          <a href="{% url 'account_login' %}">Connexion</a>
+        {% endif %}
+        <a class="cart-link" href="{% url 'cart' %}">Panier <span>{{ cart_count }}</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu" class="wrap">
+    {% if messages %}<div class="alerts" role="status">{% for message in messages %}<p class="alert {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% block main_content %}{% block content %}{% endblock %}{% endblock %}
+  </main>
+  <footer class="site-footer"><div class="wrap foot"><a class="brand" href="{% url 'catalog' %}"><img src="{% static "boutique/logo_dreamtech.png" %}" alt="" style="width:100px; hidth:30px" ></a><a href="{% url 'shop_information' %}">Contact et informations</a><span>Paiement à la livraison · Prix en GNF</span></div></footer>
+</body>
+</html>

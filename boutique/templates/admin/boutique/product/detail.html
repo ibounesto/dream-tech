@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+{% load shop %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a>
+  › <a href="{% url 'admin:boutique_product_changelist' %}">Produits</a>
+  › {{ product.name }}
+</div>
+{% endblock %}
+
+{% block content %}
+<ul class="object-tools">
+  {% if can_change %}<li><a href="{% url 'admin:boutique_product_change' product.pk %}">Modifier</a></li>{% endif %}
+  {% if can_delete %}<li><a href="{% url 'admin:boutique_product_delete' product.pk %}">Supprimer</a></li>{% endif %}
+  {% if product.active %}<li><a href="{% url 'product' product.slug %}">Voir en boutique</a></li>{% endif %}
+</ul>
+
+<div class="module">
+  <table>
+    <tbody>
+      <tr><th scope="row">Catégorie</th><td>{{ product.category }}</td></tr>
+      <tr><th scope="row">Adresse de la fiche</th><td>{{ product.slug }}</td></tr>
+      <tr><th scope="row">Prix</th><td>{{ product.price|gnf }}</td></tr>
+      <tr><th scope="row">Stock</th><td>{{ product.stock }}</td></tr>
+      <tr><th scope="row">Visible dans la boutique</th><td>{{ product.active|yesno:"Oui,Non" }}</td></tr>
+      <tr><th scope="row">Mis en avant</th><td>{{ product.featured|yesno:"Oui,Non" }}</td></tr>
+      <tr><th scope="row">Description</th><td>{{ product.description|linebreaksbr }}</td></tr>
+      <tr><th scope="row">Photo</th><td>
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" width="320" style="max-width:100%;height:auto">
+        {% else %}Aucune photo{% endif %}
+      </td></tr>
+    </tbody>
+  </table>
+</div>
+<p><a href="{% url 'admin:boutique_product_changelist' %}">Retour aux produits</a></p>
+{% endblock %}

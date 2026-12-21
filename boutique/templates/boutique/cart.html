@@ -1,0 +1,33 @@
+{% extends "boutique/base.html" %}
+{% load shop %}
+{% block title %}Panier{% endblock %}
+{% block content %}
+<h1>Mon panier</h1>
+{% if rows %}
+<div class="split sidebar">
+  <div class="panel cart-items">
+    {% for row in rows %}
+      <article class="cart-row">
+        <div class="thumb">{% include "boutique/photo.html" with product=row.product %}</div>
+        <div><h2><a href="{% url 'product' row.product.slug %}">{{ row.product.name }}</a></h2><p>{{ row.product.price|gnf }} / unité</p></div>
+        <div class="cart-actions">
+          <form method="post" action="{% url 'cart_change' row.product.pk %}" class="inline">{% csrf_token %}
+            <label>Quantité<input name="quantity" type="number" min="1" max="99" required value="{{ row.quantity }}"></label>
+            <button type="submit" name="action" value="update" class="secondary">Mettre à jour</button>
+          </form>
+          <form method="post" action="{% url 'cart_change' row.product.pk %}">{% csrf_token %}<button type="submit" name="action" value="remove" class="link danger">Retirer</button></form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  <aside class="panel summary">
+    <h2>Récapitulatif</h2><p class="total"><span>Sous-total</span><strong>{{ subtotal|gnf }}</strong></p>
+    <p class="muted">Frais de livraison affichés avant confirmation.</p>
+    <a class="button" href="{% url 'checkout' %}">Passer commande</a>
+    <a class="back" href="{% url 'catalog' %}">Continuer mes achats</a>
+  </aside>
+</div>
+{% else %}
+<section class="panel"><p>Ton panier est vide.</p><a class="button" href="{% url 'catalog' %}">Voir les produits</a></section>
+{% endif %}
+{% endblock %}
